@@ -1,48 +1,22 @@
-import api, { setAuthToken } from './api';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
-// Informations personnelles (utilisées pour debug ou signature)
-export const DEV_NAME = "Marc-Andyson Louis Altidor";
-export const DEV_EMAIL = "altidorandyson@gmail.com";
+// URL de ton backend Render
+const API_URL = 'https://andylic-backend.onrender.com/api/auth';
 
-export const login = async (email, password) => {
+export async function login(email, password) {
   try {
-    const response = await api.post('/auth/login', { email, password });
-    const { token, user } = response.data;
-
-    await AsyncStorage.setItem('token', token);
-    await AsyncStorage.setItem('user', JSON.stringify(user));
-    setAuthToken(token);
-
-    return { success: true, user };
+    const response = await axios.post(`${API_URL}/login`, { email, password });
+    return { success: true, data: response.data };
   } catch (error) {
-    return {
-      success: false,
-      message: error.response?.data?.message || 'Erreur de connexion',
-    };
+    return { success: false, message: error.response?.data?.message || 'Erreur serveur' };
   }
-};
+}
 
-export const register = async (userData) => {
+export async function register(email, password) {
   try {
-    const response = await api.post('/auth/register', userData);
-    const { token, user } = response.data;
-
-    await AsyncStorage.setItem('token', token);
-    await AsyncStorage.setItem('user', JSON.stringify(user));
-    setAuthToken(token);
-
-    return { success: true, user };
+    const response = await axios.post(`${API_URL}/register`, { email, password });
+    return { success: true, data: response.data };
   } catch (error) {
-    return {
-      success: false,
-      message: error.response?.data?.message || 'Erreur d’inscription',
-    };
+    return { success: false, message: error.response?.data?.message || 'Erreur serveur' };
   }
-};
-
-export const logout = async () => {
-  await AsyncStorage.removeItem('token');
-  await AsyncStorage.removeItem('user');
-  setAuthToken(null);
-};
+}
